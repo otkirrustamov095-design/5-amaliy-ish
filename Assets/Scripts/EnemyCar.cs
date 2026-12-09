@@ -28,17 +28,33 @@ public class EnemyCar : MonoBehaviour
 
     int currentPoint = 0;
     float lastAttackTime;
+    Material bodyMaterial; // materialni bir marta olib, keshlab qo'yamiz
+    Color currentColor;
+
+    void Start()
+    {
+        bodyMaterial = bodyRenderer.material;
+    }
+
+    // Optimallashtirish: rang faqat holat o'zgarganda almashtiriladi (har kadrda emas)
+    void SetColor(Color c)
+    {
+        if (c == currentColor) return;
+        currentColor = c;
+        bodyMaterial.color = c;
+    }
 
     void Update()
     {
         if (GameManager.Instance.isGameOver) return;
 
         // 1) Masofaga qarab holatni tanlaymiz
-        float distance = Vector3.Distance(transform.position, player.position);
+        // sqrMagnitude ildiz chiqarmaydi - Distance dan tezroq
+        float sqrDist = (transform.position - player.position).sqrMagnitude;
 
-        if (distance <= attackDistance)
+        if (sqrDist <= attackDistance * attackDistance)
             state = EnemyState.Attack;
-        else if (distance <= seeDistance)
+        else if (sqrDist <= seeDistance * seeDistance)
             state = EnemyState.Chase;
         else
             state = EnemyState.Patrol;
@@ -54,7 +70,7 @@ public class EnemyCar : MonoBehaviour
 
     void Patrol()
     {
-        bodyRenderer.material.color = Color.blue;
+        SetColor(Color.blue);
 
         Transform target = patrolPoints[currentPoint];
         MoveTo(target.position, patrolSpeed);
@@ -68,13 +84,13 @@ public class EnemyCar : MonoBehaviour
 
     void Chase()
     {
-        bodyRenderer.material.color = new Color(1f, 0.5f, 0f); // to'q sariq
+        SetColor(new Color(1f, 0.5f, 0f)); // to'q sariq
         MoveTo(player.position, chaseSpeed);
     }
 
     void Attack()
     {
-        bodyRenderer.material.color = Color.red;
+        SetColor(Color.red);
         LookAtTarget(player.position);
 
         if (Time.time - lastAttackTime >= attackCooldown)

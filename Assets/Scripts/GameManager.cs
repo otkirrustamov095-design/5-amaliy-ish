@@ -43,11 +43,18 @@ public class GameManager : MonoBehaviour
         UpdateUI();
     }
 
+    EnemyState lastShownState = (EnemyState)(-1);
+
     void Update()
     {
-        // Dushmanning hozirgi holatini ekranda ko'rsatamiz
-        if (enemy != null)
+        // Dushmanning hozirgi holatini ekranda ko'rsatamiz.
+        // Optimallashtirish: matn faqat holat o'zgarganda yangilanadi -
+        // har kadrda yangi string yaratilmaydi (GC yuklamasi kamayadi).
+        if (enemy != null && enemy.state != lastShownState)
+        {
+            lastShownState = enemy.state;
             enemyStateText.text = "Dushman: " + enemy.GetStateName();
+        }
     }
 
     public void AddScore(int amount)
